@@ -1,8 +1,6 @@
 import { MapPin, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import {
-  useCallback,
   useId,
-  useMemo,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -71,34 +69,28 @@ export default function VisitedMapCanvas({
   const glowFilterId = `country-glow-${useId().replaceAll(":", "")}`;
   const [mapTransform, setMapTransform] = useState<MapTransform>(initialTransform);
   const dragPoint = useRef<MapPoint | null>(null);
-  const visitedIds = useMemo(
-    () => new Set(visitedCountries.map((country) => String(country.id))),
-    [visitedCountries],
-  );
+  const visitedIds = new Set(visitedCountries.map((country) => String(country.id)));
 
-  const zoomAt = useCallback((factor: number, point: MapPoint) => {
+  const zoomAt = (factor: number, point: MapPoint) => {
     setMapTransform((current) => zoomTransform(current, factor, point));
-  }, []);
+  };
 
-  const zoomFromCenter = useCallback((factor: number) => {
+  const zoomFromCenter = (factor: number) => {
     zoomAt(factor, { x: mapWidth / 2, y: mapHeight / 2 });
-  }, [zoomAt]);
+  };
 
-  const handleWheel = useCallback(
-    (event: WheelEvent<SVGSVGElement>) => {
-      event.preventDefault();
-      const point = clientToMapPoint(event.currentTarget, event.clientX, event.clientY);
-      zoomAt(Math.exp(-event.deltaY * 0.0015), point);
-    },
-    [zoomAt],
-  );
+  const handleWheel = (event: WheelEvent<SVGSVGElement>) => {
+    event.preventDefault();
+    const point = clientToMapPoint(event.currentTarget, event.clientX, event.clientY);
+    zoomAt(Math.exp(-event.deltaY * 0.0015), point);
+  };
 
-  const handlePointerDown = useCallback((event: ReactPointerEvent<SVGSVGElement>) => {
+  const handlePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId);
     dragPoint.current = clientToMapPoint(event.currentTarget, event.clientX, event.clientY);
-  }, []);
+  };
 
-  const handlePointerMove = useCallback((event: ReactPointerEvent<SVGSVGElement>) => {
+  const handlePointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (dragPoint.current === null) {
       return;
     }
@@ -108,14 +100,14 @@ export default function VisitedMapCanvas({
     const deltaY = nextPoint.y - dragPoint.current.y;
     dragPoint.current = nextPoint;
     setMapTransform((current) => panTransform(current, deltaX, deltaY));
-  }, []);
+  };
 
-  const handlePointerUp = useCallback((event: ReactPointerEvent<SVGSVGElement>) => {
+  const handlePointerUp = (event: ReactPointerEvent<SVGSVGElement>) => {
     dragPoint.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-  }, []);
+  };
 
   return (
     <div className="visited-map-frame">

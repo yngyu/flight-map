@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { ChangeEvent, ReactElement } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import FlightHistory from "./components/FlightHistory";
 import GlobeView from "./components/GlobeView";
 import Statistics from "./components/statistics/Statistics";
@@ -33,6 +33,9 @@ const pages = [
   { id: "countries", label: "Visited Map", icon: MapIcon },
   { id: "history", label: "History", icon: List },
 ] as const;
+
+const emptyFlights: readonly Flight[] = [];
+const emptyStrings: readonly string[] = [];
 
 const initialLoadState: LoadState = {
   status: "loading",
@@ -71,36 +74,30 @@ export default function App(): ReactElement {
     };
   }, []);
 
-  const flights = loadState.data?.flights ?? [];
-  const missingLocations = loadState.data?.missingLocations ?? [];
-  const lookupWarnings = loadState.data?.lookupWarnings ?? [];
+  const flights = loadState.data?.flights ?? emptyFlights;
+  const missingLocations = loadState.data?.missingLocations ?? emptyStrings;
+  const lookupWarnings = loadState.data?.lookupWarnings ?? emptyStrings;
 
-  const airlines = useMemo(() => {
-    const names = new Set(flights.map((flight) => flight.airline).filter(Boolean));
+  const airlines = [
+    "All",
+    ...Array.from(new Set(flights.map((flight) => flight.airline).filter(Boolean))).sort(),
+  ];
 
-    return ["All", ...Array.from(names).sort()];
-  }, [flights]);
+  const years = [
+    "All",
+    ...Array.from(new Set(flights.map((flight) => flight.year).filter(Boolean))).sort(
+      (left, right) => right.localeCompare(left),
+    ),
+  ];
 
-  const years = useMemo(() => {
-    const values = new Set(flights.map((flight) => flight.year).filter(Boolean));
+  const visibleFlights = flights.filter((flight) => {
+    const matchesAirline = selectedAirline === "All" || flight.airline === selectedAirline;
+    const matchesYear = selectedYear === "All" || flight.year === selectedYear;
 
-    return ["All", ...Array.from(values).sort((left, right) => right.localeCompare(left))];
-  }, [flights]);
+    return matchesAirline && matchesYear;
+  });
 
-  const visibleFlights = useMemo(() => {
-    return flights.filter((flight) => {
-      const matchesAirline = selectedAirline === "All" || flight.airline === selectedAirline;
-      const matchesYear = selectedYear === "All" || flight.year === selectedYear;
-
-      return matchesAirline && matchesYear;
-    });
-  }, [flights, selectedAirline, selectedYear]);
-
-  const setHoverFlight = useCallback((flight: Flight | null) => {
-    setHoveredFlight(flight);
-  }, []);
-
-  const loadCsvFile = useCallback((file: File) => {
+  const loadCsvFile = (file: File) => {
     setLoadState({ status: "loading", data: null, error: "" });
     setSelectedAirline("All");
     setSelectedYear("All");
@@ -123,20 +120,17 @@ export default function App(): ReactElement {
           error: error instanceof Error ? error.message : "Failed to load CSV file.",
         });
       });
-  }, []);
+  };
 
-  const handleCsvFileChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      const file = event.currentTarget.files?.[0];
+  const handleCsvFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
 
-      if (file !== undefined) {
-        loadCsvFile(file);
-      }
+    if (file !== undefined) {
+      loadCsvFile(file);
+    }
 
-      event.currentTarget.value = "";
-    },
-    [loadCsvFile],
-  );
+    event.currentTarget.value = "";
+  };
 
   const totalDistanceKm = Math.round(
     visibleFlights.reduce((sum, flight) => sum + flight.distanceKm, 0),
@@ -174,7 +168,7 @@ export default function App(): ReactElement {
             flights={flights}
             selectedAirline={selectedAirline}
             selectedYear={selectedYear}
-            onHoverFlight={setHoverFlight}
+            onHoverFlight={setHoveredFlight}
           />
         ) : null}
         {loadState.status === "loading" ? <div className="loading-panel">Loading flights</div> : null}

@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import {
   AmbientLight,
   DirectionalLight,
@@ -48,15 +48,7 @@ export default function GlobeView({
 }: GlobeViewProps): ReactElement {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const pointerRef = useRef<PointerState | null>(null);
-
-  const visibleFlights = useMemo(() => {
-    return flights.filter((flight) => {
-      const matchesAirline = selectedAirline === "All" || flight.airline === selectedAirline;
-      const matchesYear = selectedYear === "All" || flight.year === selectedYear;
-
-      return matchesAirline && matchesYear;
-    });
-  }, [flights, selectedAirline, selectedYear]);
+  const handleHoverFlight = useEffectEvent(onHoverFlight);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -64,6 +56,13 @@ export default function GlobeView({
     if (container === null) {
       return undefined;
     }
+
+    const visibleFlights = flights.filter((flight) => {
+      const matchesAirline = selectedAirline === "All" || flight.airline === selectedAirline;
+      const matchesYear = selectedYear === "All" || flight.year === selectedYear;
+
+      return matchesAirline && matchesYear;
+    });
 
     const scene = new Scene();
     const initialGlobeView = calculateInitialGlobeView(flights);
@@ -183,12 +182,12 @@ export default function GlobeView({
         if (isFlight(firstFlight)) {
           if (firstFlight.id !== lastHoveredFlightId) {
             lastHoveredFlightId = firstFlight.id;
-            onHoverFlight(firstFlight);
+            handleHoverFlight(firstFlight);
           }
         } else {
           if (lastHoveredFlightId !== "") {
             lastHoveredFlightId = "";
-            onHoverFlight(null);
+            handleHoverFlight(null);
           }
         }
       }
@@ -218,7 +217,7 @@ export default function GlobeView({
         routeObject.destinationMarker.material.dispose();
       });
     };
-  }, [flights, onHoverFlight, visibleFlights]);
+  }, [flights, selectedAirline, selectedYear]);
 
   return (
     <div

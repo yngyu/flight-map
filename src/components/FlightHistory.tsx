@@ -1,5 +1,5 @@
 import { History } from "lucide-react";
-import { useMemo, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import type { Flight } from "../lib/flights";
 
 interface FlightHistoryProps {
@@ -11,10 +11,7 @@ export default function FlightHistory({
   flights,
   sourceName,
 }: FlightHistoryProps): ReactElement {
-  const sortedFlights = useMemo(
-    () => [...flights].sort(compareFlightsNewestFirst),
-    [flights],
-  );
+  const sortedFlights = [...flights].sort(compareFlightsNewestFirst);
 
   return (
     <section

@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import type { Flight } from "../../lib/flights";
 import VisitedMapCanvas from "./VisitedMapCanvas";
 import VisitedMapHeader from "./VisitedMapHeader";
@@ -10,7 +10,7 @@ interface VisitedMapProps {
 }
 
 export default function VisitedMap({ flights, sourceName }: VisitedMapProps): ReactElement {
-  const visitedCountries = useMemo(() => findVisitedCountries(flights), [flights]);
+  const visitedCountries = findVisitedCountries(flights);
 
   return (
     <section

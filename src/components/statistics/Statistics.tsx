@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Flight } from "../../lib/flights";
 import FlightComparisons from "./FlightComparisons";
 import FlightExtremes from "./FlightExtremes";
@@ -32,7 +32,7 @@ const co2KgPerPassengerKm = 0.115;
 
 export default function Statistics({ flights, sourceName }: StatisticsProps): ReactElement {
   const [expandedUsage, setExpandedUsage] = useState<UsageCategory | null>(null);
-  const statistics = useMemo(() => calculateStatistics(flights), [flights]);
+  const statistics = calculateStatistics(flights);
   const usageViews: Record<UsageCategory, UsageView> = {
     airports: { title: "Most used airports", items: statistics.airportUsage },
     routes: { title: "Most used routes", items: statistics.routeUsage },
